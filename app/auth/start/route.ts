@@ -1,0 +1,5 @@
+import { NextResponse } from 'next/server';
+import { config, configured, readSession, setFlow, checkOrigin, notConfigured, redirect } from '../../../lib/server';
+import { challenge, random, type Flow } from '../../../lib/protocol';
+export const runtime='nodejs';
+export async function POST(req:Request){if(!configured())return notConfigured();if(!checkOrigin(req))return new Response('Forbidden',{status:403});const c=config();const form=await req.formData();const scope=form.get('scope');if(scope!=='login'&&scope!=='profile')return new Response('Invalid scope',{status:400});const s=await readSession();if(scope==='profile'&&!s)return redirect('/?error=session');if(scope==='login'&&s)return redirect('/');const f:Flow={state:random(),verifier:random(),scope,expires:Date.now()+300000,...(scope==='profile'&&s?{sid:s.sid,subject:s.subject}:{})};const url=new URL('/authorize',c.auth);url.search=new URLSearchParams({response_type:'code',client_id:c.client,redirect_uri:c.callback,state:f.state,code_challenge:challenge(f.verifier),code_challenge_method:'S256',scope}).toString();const res=NextResponse.redirect(url,303);setFlow(res,f);return res;}
