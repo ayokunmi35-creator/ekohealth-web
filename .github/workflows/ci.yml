@@ -1,0 +1,24 @@
+name: EkoHealth verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Check live staging endpoints
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://lagpass-api-staging.up.railway.app/health | grep -q '"status":"ok"'
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://ekohealth-web-staging.up.railway.app/ > /tmp/ekohealth.html
+          grep -q 'Log in with LagID Auth' /tmp/ekohealth.html
+          if grep -q 'Integration pending: LagID Auth server is not configured' /tmp/ekohealth.html; then exit 1; fi
