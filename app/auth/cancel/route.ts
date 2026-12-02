@@ -1,0 +1,2 @@
+import { configured, checkOrigin, readFlow, portal, redirect, clearFlow, notConfigured } from '../../../lib/server';
+export async function POST(req:Request){if(!configured())return notConfigured();if(!checkOrigin(req))return new Response('Forbidden',{status:403});const f=await readFlow();if(f?.requestId&&f.browserSession){try{await portal('/api/portal/requests/'+f.requestId+'/cancel',f.browserSession,{})}catch{}}const r=redirect(f?.scope==='profile'?'/?view=registration':'/');clearFlow(r);return r}

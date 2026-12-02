@@ -3,8 +3,8 @@ export const fields = ['full_name','date_of_birth','email','phone_number'] as co
 export type Field = typeof fields[number];
 export type Identity = Partial<Record<Field,string>>;
 export type Scope = 'login'|'profile';
-export type Session = {subject:string; sid:string; expires:number; identity?:Identity; registered?:boolean};
-export type Flow = {state:string; verifier:string; scope:Scope; expires:number; sid?:string; subject?:string};
+export type Session = {subject:string; sid:string; expires:number; identity?:Identity; registered?:boolean; browserSession?:string; loginRequest?:string};
+export type Flow = {state:string; verifier:string; scope:Scope; expires:number; sid?:string; subject?:string; requestId?:string; qrPayload?:string; reference?:string; browserSession?:string};
 export const random = () => randomBytes(32).toString('base64url');
 export const challenge = (verifier:string) => createHash('sha256').update(verifier,'ascii').digest('base64url');
 export function equal(a:string,b:string) {const aa=Buffer.from(a),bb=Buffer.from(b);return aa.length===bb.length&&timingSafeEqual(aa,bb);}
